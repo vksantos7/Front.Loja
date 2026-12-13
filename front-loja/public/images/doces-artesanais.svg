@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#fff4ef"/><stop offset="1" stop-color="#f1d0ca"/></linearGradient>
+    <radialGradient id="truffle" cx=".35" cy=".25"><stop stop-color="#9d6049"/><stop offset="1" stop-color="#4f2e28"/></radialGradient>
+    <linearGradient id="cup" x2="0" y2="1"><stop stop-color="#f7c3ca"/><stop offset="1" stop-color="#d98696"/></linearGradient>
+  </defs>
+  <rect width="640" height="420" rx="28" fill="url(#bg)"/>
+  <ellipse cx="320" cy="334" rx="210" ry="28" fill="#d2aaa1"/>
+  <ellipse cx="320" cy="314" rx="204" ry="34" fill="#fffaf5"/>
+  <g transform="translate(145 105)">
+    <path d="M24 128h152l-18 83H42z" fill="url(#cup)"/>
+    <path d="M22 133q-18-32 12-36 5-43 50-37 25-42 62-13 43-7 48 43 29 13 12 43z" fill="#f5d6a8"/>
+    <path d="M56 96q3-41 31-48m56 2q20 13 22 40" fill="none" stroke="#fff4dc" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="96" cy="83" r="12" fill="#c65367"/>
+  </g>
+  <g fill="url(#truffle)">
+    <circle cx="379" cy="212" r="57"/><circle cx="477" cy="258" r="49"/><circle cx="355" cy="290" r="43"/>
+  </g>
+  <g fill="#e5c181">
+    <circle cx="364" cy="181" r="4"/><circle cx="399" cy="192" r="4"/><circle cx="375" cy="226" r="4"/>
+    <circle cx="465" cy="238" r="4"/><circle cx="491" cy="263" r="4"/><circle cx="445" cy="273" r="4"/>
+    <circle cx="340" cy="282" r="4"/><circle cx="370" cy="300" r="4"/>
+  </g>
+  <path d="M50 317h540" stroke="#ead6c9" stroke-width="3"/>
+</svg>
