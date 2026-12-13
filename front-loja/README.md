@@ -2,24 +2,16 @@
 
 Frontend Angular da loja Sandra Cakes. O projeto pode apontar para a API Spring Boot real ou para o JSON Server local de testes.
 
-## Testar com `db.json`
+## Executar localmente
 
-Abra dois terminais na raiz do repositório.
-
-Terminal 1 — inicia o banco JSON na porta 3000:
-
-```powershell
-npm run mock-api
-```
-
-Terminal 2 — inicia o frontend configurado para o JSON Server:
-
-```powershell
-cd front-loja
+```bash
+npm install
 npm start
 ```
 
-Acesse `http://localhost:4200`. O comando `npm start` agora usa o `db.json`, assim o cadastro feito pelo formulário é persistido em `usuarios`.
+Acesse `http://localhost:4200`. O comando inicia o frontend e a API mock em `http://127.0.0.1:3000`. Cadastros, encomendas e agendamentos são gravados em `db.local.json`, criado a partir de `db.json` e ignorado pelo Git para que o arquivo de exemplo versionado não seja alterado.
+
+Para iniciar somente a API mock, execute `npm run mock-api`.
 
 Contas pré-cadastradas para teste:
 
