@@ -1,59 +1,45 @@
-# FrontLoja
+# Sandra Cakes
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Frontend Angular da loja Sandra Cakes. O projeto pode apontar para a API Spring Boot real ou para o JSON Server local de testes.
 
-## Development server
+## Testar com `db.json`
 
-To start a local development server, run:
+Abra dois terminais na raiz do repositório.
 
-```bash
-ng serve
+Terminal 1 — inicia o banco JSON na porta 3000:
+
+```powershell
+npm run mock-api
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Terminal 2 — inicia o frontend configurado para o JSON Server:
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
+```powershell
+cd front-loja
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Acesse `http://localhost:4200`. O comando `npm start` agora usa o `db.json`, assim o cadastro feito pelo formulário é persistido em `usuarios`.
 
-```bash
-ng generate --help
+Contas pré-cadastradas para teste:
+
+- Cliente: `cliente@sandracakes.com` / `cliente123`
+- Vendedora: `vendedor@sandracakes.com` / `vendedor123`
+
+O `db.json` usa os nomes de atributos da API documentada: `statusProduto`, `idCategoria`, `nomeCategoria`, `idCliente`, `statusEncomenda`, `dataEncomenda`, `dataEntrega` e `itensEncomenda`. O modo mock simula autenticação local e não substitui as regras de segurança do backend. Não use essas credenciais nem o JSON Server em produção.
+
+## Usar a API Spring Boot
+
+Para usar o backend Spring Boot em `http://localhost:8080`, inicie-o e execute:
+
+```powershell
+cd front-loja
+npm run start:backend
 ```
 
-## Building
+## Build e testes
 
-To build the project run:
-
-```bash
-ng build
+```powershell
+npm run build
+npm test
 ```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

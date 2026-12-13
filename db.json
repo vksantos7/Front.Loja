@@ -1,0 +1,287 @@
+{
+  "usuarios": [
+    {
+      "id": "1",
+      "nome": "Cliente de teste",
+      "email": "cliente@sandracakes.com",
+      "senha": "cliente123",
+      "role": "CLIENTE"
+    },
+    {
+      "id": "2",
+      "nome": "Vendedora de teste",
+      "email": "vendedor@sandracakes.com",
+      "senha": "vendedor123",
+      "role": "VENDEDOR"
+    },
+    {
+      "nome": "kaike",
+      "email": "kaike@email.com",
+      "senha": "Kdekaike",
+      "role": "CLIENTE",
+      "id": "_0h4sR6XsKU"
+    }
+  ],
+  "categorias": [
+    {
+      "id": "1",
+      "nome": "Bolos"
+    },
+    {
+      "id": "2",
+      "nome": "Doces"
+    },
+    {
+      "id": "3",
+      "nome": "Salgados"
+    }
+  ],
+  "produtos": [
+    {
+      "id": "1",
+      "nome": "Bolo de limão",
+      "statusProduto": "ATIVO",
+      "idCategoria": 1,
+      "nomeCategoria": "Bolos"
+    },
+    {
+      "id": "2",
+      "nome": "Bolo de chocolate",
+      "statusProduto": "ATIVO",
+      "idCategoria": 1,
+      "nomeCategoria": "Bolos"
+    },
+    {
+      "id": "3",
+      "nome": "Bolo de baunilha",
+      "statusProduto": "ATIVO",
+      "idCategoria": 1,
+      "nomeCategoria": "Bolos"
+    },
+    {
+      "id": "4",
+      "nome": "Bolo de morango",
+      "statusProduto": "ATIVO",
+      "idCategoria": 1,
+      "nomeCategoria": "Bolos"
+    },
+    {
+      "id": "5",
+      "nome": "Bolo de cenoura",
+      "statusProduto": "ATIVO",
+      "idCategoria": 1,
+      "nomeCategoria": "Bolos"
+    },
+    {
+      "id": "6",
+      "nome": "Brigadeiro",
+      "statusProduto": "ATIVO",
+      "idCategoria": 2,
+      "nomeCategoria": "Doces"
+    },
+    {
+      "id": "7",
+      "nome": "Beijinho",
+      "statusProduto": "ATIVO",
+      "idCategoria": 2,
+      "nomeCategoria": "Doces"
+    },
+    {
+      "id": "8",
+      "nome": "Casadinho",
+      "statusProduto": "ATIVO",
+      "idCategoria": 2,
+      "nomeCategoria": "Doces"
+    },
+    {
+      "id": "9",
+      "nome": "Trufa",
+      "statusProduto": "ATIVO",
+      "idCategoria": 2,
+      "nomeCategoria": "Doces"
+    },
+    {
+      "id": "10",
+      "nome": "Camafeu",
+      "statusProduto": "ATIVO",
+      "idCategoria": 2,
+      "nomeCategoria": "Doces"
+    },
+    {
+      "id": "11",
+      "nome": "Coxinha",
+      "statusProduto": "ATIVO",
+      "idCategoria": 3,
+      "nomeCategoria": "Salgados"
+    },
+    {
+      "id": "12",
+      "nome": "Empada",
+      "statusProduto": "ATIVO",
+      "idCategoria": 3,
+      "nomeCategoria": "Salgados"
+    },
+    {
+      "id": "13",
+      "nome": "Esfiha",
+      "statusProduto": "ATIVO",
+      "idCategoria": 3,
+      "nomeCategoria": "Salgados"
+    },
+    {
+      "id": "14",
+      "nome": "Kibe",
+      "statusProduto": "ATIVO",
+      "idCategoria": 3,
+      "nomeCategoria": "Salgados"
+    },
+    {
+      "id": "15",
+      "nome": "Quiche",
+      "statusProduto": "ATIVO",
+      "idCategoria": 3,
+      "nomeCategoria": "Salgados"
+    }
+  ],
+  "encomendas": [
+    {
+      "id": "1",
+      "idCliente": 1,
+      "descricao": "Pedido de teste - bolo de chocolate",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-12T10:00:00",
+      "dataEntrega": null,
+      "itensEncomenda": [
+        {
+          "id": 1,
+          "nomeProduto": "Bolo de chocolate",
+          "idProduto": 2
+        }
+      ]
+    },
+    {
+      "idCliente": "_0h4sR6XsKU",
+      "descricao": "Kit de salgados - Agendamento para 2026-12-12T23:32. 30 coxinhas, 30 kibes",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-13T02:32:36",
+      "dataEntrega": null,
+      "itensEncomenda": [
+        {
+          "id": 1,
+          "nomeProduto": "Bolo de limão",
+          "idProduto": "1"
+        }
+      ],
+      "id": "5rlS5Da07U0"
+    },
+    {
+      "idCliente": "_0h4sR6XsKU",
+      "descricao": "Kit de salgados - Agendamento para 2026-12-12T23:32. 30 coxinhas, 30 kibes",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-13T02:32:38",
+      "dataEntrega": null,
+      "itensEncomenda": [
+        {
+          "id": 1,
+          "nomeProduto": "Bolo de limão",
+          "idProduto": "1"
+        }
+      ],
+      "id": "Jc0y97rirQY"
+    },
+    {
+      "idCliente": "_0h4sR6XsKU",
+      "descricao": "Encomenda pelo cardápio - Doces artesanais: Casadinho",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-13T02:32:53",
+      "dataEntrega": null,
+      "itensEncomenda": [
+        {
+          "id": 1,
+          "nomeProduto": "Casadinho",
+          "idProduto": "8"
+        }
+      ],
+      "id": "hiN-EYm0XvY"
+    },
+    {
+      "idCliente": "_0h4sR6XsKU",
+      "descricao": "Encomenda pelo cardápio - Doces artesanais",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-13T02:32:54",
+      "dataEntrega": null,
+      "itensEncomenda": [],
+      "id": "JReftmu1K6E"
+    },
+    {
+      "idCliente": "_0h4sR6XsKU",
+      "descricao": "Kit de salgados - Agendamento para 2026-12-12T23:37. 40 coxinhas, 30 kibes",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-13T02:38:09",
+      "dataEntrega": null,
+      "itensEncomenda": [
+        {
+          "id": 1,
+          "nomeProduto": "Bolo de limão",
+          "idProduto": "1"
+        }
+      ],
+      "id": "mE6z2YW02cY"
+    },
+    {
+      "idCliente": "_0h4sR6XsKU",
+      "descricao": "Kit de salgados - Agendamento para 2026-12-12T23:37. 40 coxinhas, 30 kibes",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-13T02:38:11",
+      "dataEntrega": null,
+      "itensEncomenda": [
+        {
+          "id": 1,
+          "nomeProduto": "Bolo de limão",
+          "idProduto": "1"
+        }
+      ],
+      "id": "jYVnn5JLBNo"
+    },
+    {
+      "idCliente": "_0h4sR6XsKU",
+      "descricao": "Encomenda pelo cardápio - Doces artesanais",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-13T02:38:29",
+      "dataEntrega": null,
+      "itensEncomenda": [],
+      "id": "LZn-qs6o6cE"
+    },
+    {
+      "idCliente": "_0h4sR6XsKU",
+      "descricao": "Encomenda pelo cardápio - Bolos artesanais: Bolo de chocolate",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-13T02:43:27",
+      "dataEntrega": null,
+      "itensEncomenda": [
+        {
+          "id": 1,
+          "nomeProduto": "Bolo de chocolate",
+          "idProduto": "2"
+        }
+      ],
+      "id": "hOtqc0Zbj6U"
+    },
+    {
+      "idCliente": "_0h4sR6XsKU",
+      "descricao": "Kit de salgados - Agendamento para 2026-12-12T23:52. 40 coxinha,390 kibe",
+      "statusEncomenda": "PREPARACAO",
+      "dataEncomenda": "2026-12-13T02:53:06",
+      "dataEntrega": null,
+      "itensEncomenda": [
+        {
+          "id": 1,
+          "nomeProduto": "Bolo de limão",
+          "idProduto": "1"
+        }
+      ],
+      "id": "c08hjl6Isz4"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}
