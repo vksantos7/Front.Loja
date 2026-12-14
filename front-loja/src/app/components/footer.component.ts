@@ -1,4 +1,29 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-@Component({standalone:true,selector:'app-footer',imports:[RouterLink],template:`<footer class="site-footer"><div class="footer-grid"><div><div class="footer-brand">Sandra Cakes</div><p>Bolos, doces e salgados feitos artesanalmente para adoçar seus momentos.</p></div><div><h3>Navegação</h3><a routerLink="/">Início</a><a routerLink="/catalogo">Cardápio</a><a routerLink="/agendamento">Agendamento</a><a routerLink="/encomendas">Encomendas</a></div><div><h3>Atendimento</h3><p>Seg–Sáb · 9h às 18h</p><a href="https://wa.me/5511988887777" target="_blank">WhatsApp: (11) 98888-7777</a><p>contato@sandracakes.com</p></div></div><div class="footer-bottom"><span>© 2026 Sandra Cakes</span><span>Feito para adoçar seus melhores momentos</span></div></footer>`})
-export class FooterComponent{}
+
+@Component({
+  standalone: true,
+  selector: 'app-footer',
+  imports: [RouterLink],
+  template: `
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">Sandra Cakes</div>
+          <p>Consulte o catálogo atualizado da loja.</p>
+        </div>
+        <div>
+          <h3>Navegação</h3>
+          <a routerLink="/">Início</a>
+          <a routerLink="/catalogo">Cardápio</a>
+          <a routerLink="/agendamento">Agendamento</a>
+          <a routerLink="/encomendas">Encomendas</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Sandra Cakes</span>
+      </div>
+    </footer>
+  `,
+})
+export class FooterComponent {}

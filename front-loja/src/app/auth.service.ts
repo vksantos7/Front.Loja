@@ -3,24 +3,57 @@ import { TokenResponse } from './models';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  session = signal<TokenResponse | null>(this.readSession());
+  private readonly currentSession = signal<TokenResponse | null>(this.readSession());
+  readonly session = this.currentSession.asReadonly();
 
   private readSession(): TokenResponse | null {
-    try { return JSON.parse(localStorage.getItem('sandra_session') || 'null'); } catch { return null; }
+    const stored = localStorage.getItem('sandra_session');
+    if (!stored) return null;
+
+    try {
+      const session = JSON.parse(stored) as TokenResponse;
+      if (
+        typeof session?.token === 'string' &&
+        session.tipo === 'Bearer' &&
+        Number.isInteger(session.idUsuario) &&
+        typeof session.nome === 'string' &&
+        (session.role === 'CLIENTE' || session.role === 'VENDEDOR')
+      ) {
+        return session;
+      }
+    } catch {
+      this.clearStoredSession();
+      return null;
+    }
+
+    this.clearStoredSession();
+    return null;
   }
 
-  save(session: TokenResponse) {
-    localStorage.setItem('sandra_token', session.token);
+  save(session: TokenResponse): void {
     localStorage.setItem('sandra_session', JSON.stringify(session));
-    this.session.set(session);
+    this.currentSession.set(session);
   }
 
-  logout() {
-    localStorage.removeItem('sandra_token');
+  logout(): void {
+    this.clearStoredSession();
+    this.currentSession.set(null);
+  }
+
+  get token(): string | null {
+    return this.session()?.token ?? null;
+  }
+
+  get isVendor(): boolean {
+    return this.session()?.role === 'VENDEDOR';
+  }
+
+  get isLogged(): boolean {
+    return !!this.session();
+  }
+
+  private clearStoredSession(): void {
     localStorage.removeItem('sandra_session');
-    this.session.set(null);
+    localStorage.removeItem('sandra_token');
   }
-
-  get isVendor() { return this.session()?.role === 'VENDEDOR'; }
-  get isLogged() { return !!this.session(); }
 }

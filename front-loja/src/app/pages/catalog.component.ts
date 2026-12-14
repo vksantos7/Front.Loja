@@ -1,212 +1,227 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { forkJoin } from 'rxjs';
+import { apiErrorMessage } from '../api-error';
 import { ApiService } from '../api.service';
-import { AuthService } from '../auth.service';
-import { Produto } from '../models';
-
-type CategoriaSlug = 'bolos' | 'doces' | 'salgados';
+import { Categoria, Encomenda, Produto } from '../models';
 
 @Component({
   standalone: true,
   imports: [CommonModule, FormsModule, RouterLink],
-  styles: [
-    `
-      .category-image {
-        display: block;
-        width: 150px;
-        height: 120px;
-        margin: 0 auto;
-        object-fit: contain;
+  styles: [`
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .quantity-control button {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #decac4;
+      border-radius: 50%;
+      background: white;
+      color: var(--brown);
+      cursor: pointer;
+    }
+
+    .quantity-control button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    :host .order-dock {
+      flex-wrap: wrap;
+    }
+
+    :host .order-dock label {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    :host .order-dock input {
+      min-width: 220px;
+      border: 1px solid #decac4;
+      border-radius: 5px;
+      padding: 8px;
+    }
+
+    @media (max-width: 600px) {
+      :host .order-dock label,
+      :host .order-dock button {
+        width: 100%;
       }
-    `,
-  ],
+    }
+  `],
   template: `
     <section class="page-hero">
       <span class="eyebrow">SANDRA CAKES</span>
-      <h1>{{ tipoTitulo }}</h1>
-      <p>Escolha suas delícias e monte sua encomenda.</p>
+      <h1>{{ categoriaSelecionada?.nome || 'Cardápio' }}</h1>
+      <p>Consulte as categorias e produtos disponíveis na loja.</p>
     </section>
+
     <section class="container">
-      <div class="category-cards" *ngIf="!tipo">
-        <a *ngFor="let categoria of principais" [routerLink]="['/catalogo', categoria.slug]" class="category-card">
-          <img class="category-image" [src]="categoria.imagem" [alt]="categoria.nome" />
-          <h2>{{ categoria.nome }}</h2>
-          <p>{{ categoria.descricao }}</p>
-          <strong>Explorar {{ categoria.nome }} →</strong>
-        </a>
-      </div>
-      <ng-container *ngIf="tipo">
-        <a routerLink="/catalogo" class="back-link">← Todas as categorias</a>
-        <div class="subcategory-list">
-          <button (click)="filtrarOpcao = ''" [class.selected]="!filtrarOpcao">Todas as opções</button>
-          <button
-            *ngFor="let opcao of opcoesProduto"
-            (click)="filtrarOpcao = opcao"
-            [class.selected]="filtrarOpcao === opcao"
-          >
-            {{ opcao }}
-          </button>
-        </div>
-        <div class="catalog-toolbar">
-          <span class="status-message">{{ mensagem }}</span>
-        </div>
-        <div class="product-grid">
-          <article class="product-card" *ngFor="let produto of filtrados">
-            <div class="product-art">
-              <img class="product-image" [src]="imagem(produto)" [alt]="produto.nome" />
-              <small>{{ produto.nomeCategoria }}</small>
-            </div>
-            <div class="product-info">
-              <h3>{{ produto.nome }}</h3>
-              <button
-                class="btn btn-primary"
-                [disabled]="produto.statusProduto === 'INATIVO'"
-                (click)="adicionar(produto)"
-              >
-                {{ selecionados[produto.id] ? 'Adicionado ✓' : 'Adicionar à encomenda' }}
-              </button>
-            </div>
-          </article>
-          <div *ngIf="!filtrados.length && !mensagem" class="empty-state">
-            Nenhuma opção encontrada nesta categoria.
+      <p class="form-error" *ngIf="erro">{{ erro }}</p>
+      <p *ngIf="carregando">Carregando o cardápio...</p>
+
+      <ng-container *ngIf="!carregando && !erro">
+        <ng-container *ngIf="!tipo; else produtosDaCategoria">
+          <div class="category-cards" *ngIf="categorias.length; else semCategorias">
+            <a
+              *ngFor="let categoria of categorias"
+              [routerLink]="['/catalogo', categoria.id]"
+              class="category-card"
+            >
+              <span class="feature-icon" aria-hidden="true">🧁</span>
+              <h2>{{ categoria.nome }}</h2>
+              <strong>Ver produtos →</strong>
+            </a>
           </div>
-        </div>
+          <ng-template #semCategorias>
+            <div class="empty-state">Nenhuma categoria foi cadastrada.</div>
+          </ng-template>
+        </ng-container>
+
+        <ng-template #produtosDaCategoria>
+          <a routerLink="/catalogo" class="back-link">← Todas as categorias</a>
+          <div class="product-grid">
+            <article class="product-card" *ngFor="let produto of produtosFiltrados">
+              <div class="product-art">
+                <span class="feature-icon" aria-hidden="true">🍰</span>
+                <small>{{ produto.nomeCategoria }}</small>
+              </div>
+              <div class="product-info">
+                <h3>{{ produto.nome }}</h3>
+                <small>{{ produto.statusProduto }}</small>
+                <div class="quantity-control">
+                  <button
+                    type="button"
+                    [disabled]="quantidadeProduto(produto.id) === 0 || enviando"
+                    [attr.aria-label]="'Remover uma unidade de ' + produto.nome"
+                    (click)="alterarQuantidade(produto, -1)"
+                  >−</button>
+                  <span>{{ quantidadeProduto(produto.id) }}</span>
+                  <button
+                    type="button"
+                    [disabled]="produto.statusProduto === 'INATIVO' || enviando"
+                    [attr.aria-label]="'Adicionar uma unidade de ' + produto.nome"
+                    (click)="alterarQuantidade(produto, 1)"
+                  >+</button>
+                </div>
+              </div>
+            </article>
+            <div *ngIf="!produtosFiltrados.length" class="empty-state">
+              Nenhum produto foi retornado para esta categoria.
+            </div>
+          </div>
+        </ng-template>
       </ng-container>
     </section>
-    <div class="order-dock" *ngIf="count > 0">
-      <span>{{ count }} item(ns) selecionado(s)</span>
-      <button class="btn btn-accent" (click)="encomendar()">Finalizar encomenda</button>
+
+    <div class="order-dock" *ngIf="quantidadeSelecionada > 0">
+      <span>{{ quantidadeSelecionada }} item(ns) selecionado(s)</span>
+      <label>
+        Descrição da encomenda
+        <input [(ngModel)]="descricaoEncomenda" name="descricaoEncomenda" required />
+      </label>
+      <button class="btn btn-accent" [disabled]="enviando || !descricaoEncomenda.trim()" (click)="criarEncomenda()">
+        {{ enviando ? 'Enviando...' : 'Finalizar encomenda' }}
+      </button>
     </div>
   `,
 })
 export class CatalogComponent implements OnInit {
-  api = inject(ApiService);
-  auth = inject(AuthService);
-  route = inject(ActivatedRoute);
-  router = inject(Router);
-  cdr = inject(ChangeDetectorRef);
+  private readonly api = inject(ApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+
+  categorias: Categoria[] = [];
   produtos: Produto[] = [];
   tipo = '';
-  selecionados: { [key: string]: boolean } = {};
-  mensagem = '';
-  filtrarOpcao = '';
+  quantidades: Record<number, number> = {};
+  descricaoEncomenda = '';
+  erro = '';
+  carregando = true;
+  enviando = false;
 
-  opcoes: Record<CategoriaSlug, string[]> = {
-    bolos: ['Bolo de limão', 'Bolo de chocolate', 'Bolo de baunilha', 'Bolo de morango', 'Bolo de cenoura'],
-    doces: ['Brigadeiro', 'Beijinho', 'Casadinho', 'Trufa', 'Camafeu'],
-    salgados: ['Coxinha', 'Empada', 'Esfiha', 'Kibe', 'Quiche'],
-  };
-
-  principais: { slug: CategoriaSlug; nome: string; descricao: string; imagem: string }[] = [
-    {
-      slug: 'bolos',
-      nome: 'Bolos',
-      descricao: 'Bolos personalizados, aniversários e celebrações.',
-      imagem: '/images/bolo-artesanal.svg',
-    },
-    {
-      slug: 'doces',
-      nome: 'Doces',
-      descricao: 'Brigadeiro, beijinho, trufas e doces finos.',
-      imagem: '/images/doces-artesanais.svg',
-    },
-    {
-      slug: 'salgados',
-      nome: 'Salgados',
-      descricao: 'Coxinhas, esfihas, empadas e kits para festas.',
-      imagem: '/images/salgados-artesanais.svg',
-    },
-  ];
-
-  ngOnInit() {
-    this.route.paramMap.subscribe(params => {
+  ngOnInit(): void {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
       this.tipo = params.get('tipo') || '';
-      this.filtrarOpcao = '';
+      this.cdr.markForCheck();
     });
 
-    this.api.produtos().subscribe({
-      next: produtos => {
-        this.produtos = produtos;
+    forkJoin({
+      categorias: this.api.categorias(),
+      produtos: this.api.produtos(),
+    }).subscribe({
+      next: resultado => {
+        this.categorias = resultado.categorias;
+        this.produtos = resultado.produtos;
+        this.carregando = false;
         this.cdr.markForCheck();
       },
-      error: () => {
-        this.mensagem = 'Não foi possível carregar o cardápio.';
+      error: error => {
+        this.erro = apiErrorMessage(error, 'Não foi possível carregar o cardápio.');
+        this.carregando = false;
         this.cdr.markForCheck();
       },
     });
   }
 
-  get tipoTitulo() {
-    if (this.tipo === 'bolos') return 'Bolos artesanais';
-    if (this.tipo === 'doces') return 'Doces artesanais';
-    if (this.tipo === 'salgados') return 'Salgados fresquinhos';
-    return 'Nosso cardápio';
+  get categoriaSelecionada(): Categoria | undefined {
+    return this.categorias.find(categoria => String(categoria.id) === this.tipo);
   }
 
-  get opcoesProduto(): string[] {
-    return this.tipo in this.opcoes ? this.opcoes[this.tipo as CategoriaSlug] : [];
+  get produtosFiltrados(): Produto[] {
+    return this.produtos.filter(produto => String(produto.idCategoria) === this.tipo);
   }
 
-  get filtrados() {
-    if (!this.tipo) return this.produtos;
-
-    let lista = this.produtos.filter(
-      produto => produto.nomeCategoria?.toLowerCase() === this.tipo,
-    );
-    if (this.filtrarOpcao) {
-      const opcao = this.filtrarOpcao.toLowerCase().replace(/^bolo de /, '');
-      lista = lista.filter(produto => produto.nome.toLowerCase().includes(opcao));
-    }
-    return lista;
+  get quantidadeSelecionada(): number {
+    return Object.values(this.quantidades).reduce((total, quantidade) => total + quantidade, 0);
   }
 
-  get count() {
-    return Object.values(this.selecionados).filter(Boolean).length;
+  quantidadeProduto(idProduto: number): number {
+    return this.quantidades[idProduto] || 0;
   }
 
-  adicionar(produto: Produto) {
-    const id = String(produto.id);
-    this.selecionados[id] = !this.selecionados[id];
-    this.mensagem = this.selecionados[id] ? `${produto.nome} adicionado` : '';
+  alterarQuantidade(produto: Produto, alteracao: number): void {
+    const quantidadeAtual = this.quantidadeProduto(produto.id);
+    this.quantidades[produto.id] = Math.max(0, quantidadeAtual + alteracao);
   }
 
-  imagem(produto: Produto) {
-    const categoria = produto.nomeCategoria?.toLowerCase() || '';
-    if (categoria.includes('bolo')) return '/images/bolo-artesanal.svg';
-    if (categoria.includes('doce')) return '/images/doces-artesanais.svg';
-    return '/images/salgados-artesanais.svg';
-  }
+  criarEncomenda(): void {
+    if (this.enviando || this.quantidadeSelecionada === 0 || !this.descricaoEncomenda.trim()) return;
 
-  encomendar() {
-    if (!this.auth.isLogged) {
-      this.mensagem = 'Entre para realizar sua encomenda.';
-      return;
-    }
+    const itensEncomenda = this.produtos
+      .flatMap(produto => Array.from(
+        { length: this.quantidadeProduto(produto.id) },
+        () => ({ idProduto: produto.id }),
+      ));
 
-    const itensEncomenda = Object.entries(this.selecionados)
-      .filter(([, selecionado]) => selecionado)
-      .map(([idProduto]) => ({ idProduto }));
-    const nomes = this.produtos
-      .filter(produto => this.selecionados[String(produto.id)])
-      .map(produto => produto.nome)
-      .join(', ');
-
-    this.api
-      .criarEncomenda({
-        descricao: `Encomenda pelo cardápio - ${this.tipoTitulo}${nomes ? `: ${nomes}` : ''}`,
-        itensEncomenda,
-      })
-      .subscribe({
-        next: () => {
-          this.selecionados = {};
-          this.router.navigate(['/encomendas']);
-        },
-        error: error => {
-          this.mensagem = error.error?.mensagem || 'Não foi possível criar a encomenda.';
-          this.cdr.markForCheck();
-        },
-      });
+    this.enviando = true;
+    this.erro = '';
+    this.api.criarEncomenda({
+      descricao: this.descricaoEncomenda.trim(),
+      itensEncomenda,
+    }).subscribe({
+      next: (encomenda: Encomenda) => {
+        this.quantidades = {};
+        this.descricaoEncomenda = '';
+        this.router.navigate(['/encomendas'], { queryParams: { criada: encomenda.id } });
+      },
+      error: error => {
+        this.erro = apiErrorMessage(error, 'Não foi possível criar a encomenda.');
+        this.enviando = false;
+        this.cdr.markForCheck();
+      },
+    });
   }
 }

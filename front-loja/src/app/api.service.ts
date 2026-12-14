@@ -1,171 +1,136 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, of, switchMap, throwError } from 'rxjs';
+import { Observable, map } from 'rxjs';
 import { environment } from '../environments/environment';
-import { Categoria, Encomenda, Produto, TokenResponse } from './models';
-
-interface MockUser {
-  id: number | string;
-  nome: string;
-  email: string;
-  senha: string;
-  role: 'CLIENTE' | 'VENDEDOR';
-}
+import {
+  Categoria,
+  CreateOrderRequest,
+  Encomenda,
+  OrderStatus,
+  ProductStatus,
+  Produto,
+  TokenResponse,
+} from './models';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
-  private http = inject(HttpClient);
+  private readonly http = inject(HttpClient);
   readonly baseUrl = environment.apiBaseUrl;
 
-  private headers(): HttpHeaders {
-    const token = localStorage.getItem('sandra_token');
-    return new HttpHeaders(token ? { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' });
-  }
-
-  private tokenFor(user: MockUser): TokenResponse {
-    return {
-      token: `mock-${user.id}`,
-      tipo: 'Bearer',
-      idUsuario: user.id,
-      nome: user.nome,
-      role: user.role,
-    };
-  }
-
   cadastro(dados: { nome: string; email: string; senha: string }): Observable<TokenResponse> {
-    if (!environment.useMockApi) {
-      return this.http.post<TokenResponse>(`${this.baseUrl}/auth/cadastro`, dados, { headers: this.headers() });
-    }
-
-    return this.http.get<MockUser[]>(`${this.baseUrl}/usuarios`, { params: { email: dados.email } }).pipe(
-      switchMap(users => users.length
-        ? throwError(() => ({ status: 400, error: { mensagem: 'E-mail já cadastrado' } }))
-        : this.http.post<MockUser>(`${this.baseUrl}/usuarios`, { ...dados, role: 'CLIENTE' }).pipe(map(user => this.tokenFor(user)))),
+    return this.http.post<TokenResponse | null>(`${this.baseUrl}/auth/cadastro`, dados).pipe(
+      map(response => this.validarTokenResponse(response)),
     );
   }
 
   login(dados: { email: string; senha: string }): Observable<TokenResponse> {
-    if (!environment.useMockApi) {
-      return this.http.post<TokenResponse>(`${this.baseUrl}/auth/login`, dados, { headers: this.headers() });
-    }
-
-    return this.http.get<MockUser[]>(`${this.baseUrl}/usuarios`, { params: { email: dados.email } }).pipe(
-      switchMap(users => {
-        const user = users.find(candidate => candidate.senha === dados.senha);
-        return user
-          ? of(this.tokenFor(user))
-          : throwError(() => ({ status: 401, error: { mensagem: 'E-mail ou senha inválidos' } }));
-      }),
+    return this.http.post<TokenResponse | null>(`${this.baseUrl}/auth/login`, dados).pipe(
+      map(response => this.validarTokenResponse(response)),
     );
   }
 
   categorias(): Observable<Categoria[]> {
-    return this.http.get<Categoria[]>(`${this.baseUrl}/categorias`, { headers: this.headers() });
+    return this.http.get<Categoria[]>(`${this.baseUrl}/categorias`);
   }
 
   criarCategoria(nome: string): Observable<Categoria> {
-    return this.http.post<Categoria>(`${this.baseUrl}/categorias`, { nome }, { headers: this.headers() });
+    return this.http.post<Categoria>(`${this.baseUrl}/categorias`, { nome });
   }
 
-  editarCategoria(id: number | string, nome: string): Observable<Categoria> {
-    return this.http.put<Categoria>(`${this.baseUrl}/categorias/${id}`, { nome }, { headers: this.headers() });
+  editarCategoria(id: number, nome: string): Observable<Categoria> {
+    return this.http.put<Categoria>(`${this.baseUrl}/categorias/${id}`, { nome });
   }
 
-  excluirCategoria(id: number | string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/categorias/${id}`, { headers: this.headers() });
+  excluirCategoria(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/categorias/${id}`);
   }
 
   produtos(): Observable<Produto[]> {
-    return this.http.get<Produto[]>(`${this.baseUrl}/produtos`, { headers: this.headers() });
+    return this.http.get<Produto[]>(`${this.baseUrl}/produtos`);
   }
 
-  criarProduto(dados: { nome: string; statusProduto: 'ATIVO' | 'INATIVO'; idCategoria: number | string }): Observable<Produto> {
-    if (!environment.useMockApi) {
-      return this.http.post<Produto>(`${this.baseUrl}/produtos`, { ...dados, idCategoria: Number(dados.idCategoria) }, { headers: this.headers() });
-    }
-
-    return this.http.get<Categoria>(`${this.baseUrl}/categorias/${dados.idCategoria}`).pipe(
-      switchMap(categoria => this.http.post<Produto>(`${this.baseUrl}/produtos`, { ...dados, nomeCategoria: categoria.nome }, { headers: this.headers() })),
-    );
+  criarProduto(dados: { nome: string; statusProduto: ProductStatus; idCategoria: number }): Observable<Produto> {
+    return this.http.post<Produto>(`${this.baseUrl}/produtos`, dados);
   }
 
-  editarProduto(id: number | string, dados: { nome: string; statusProduto: 'ATIVO' | 'INATIVO'; idCategoria: number | string }): Observable<Produto> {
-    if (!environment.useMockApi) {
-      return this.http.put<Produto>(`${this.baseUrl}/produtos/${id}`, { ...dados, idCategoria: Number(dados.idCategoria) }, { headers: this.headers() });
-    }
-
-    return this.http.get<Categoria>(`${this.baseUrl}/categorias/${dados.idCategoria}`).pipe(
-      switchMap(categoria => this.http.put<Produto>(`${this.baseUrl}/produtos/${id}`, { ...dados, nomeCategoria: categoria.nome }, { headers: this.headers() })),
-    );
+  editarProduto(
+    id: number,
+    dados: { nome: string; statusProduto: ProductStatus; idCategoria: number },
+  ): Observable<Produto> {
+    return this.http.put<Produto>(`${this.baseUrl}/produtos/${id}`, dados);
   }
 
-  excluirProduto(id: number | string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/produtos/${id}`, { headers: this.headers() });
+  excluirProduto(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/produtos/${id}`);
   }
 
   encomendas(): Observable<Encomenda[]> {
-    const orders = this.http.get<Encomenda[]>(`${this.baseUrl}/encomendas`, { headers: this.headers() });
-    if (!environment.useMockApi) {
-      return orders;
-    }
-
-    const session = JSON.parse(localStorage.getItem('sandra_session') || 'null') as TokenResponse | null;
-    return orders.pipe(map(items => session?.role === 'VENDEDOR'
-      ? items
-      : items.filter(order => String(order.idCliente) === String(session?.idUsuario))));
+    return this.http.get<Encomenda[]>(`${this.baseUrl}/encomendas`);
   }
 
-  encomenda(id: number | string): Observable<Encomenda> {
-    return this.http.get<Encomenda>(`${this.baseUrl}/encomendas/${id}`, { headers: this.headers() });
+  encomendasDoCliente(idCliente: number): Observable<Encomenda[]> {
+    return this.http.get<Encomenda[]>(`${this.baseUrl}/encomendas/cliente/${idCliente}`);
   }
 
-  criarEncomenda(dados: { descricao: string; itensEncomenda: { idProduto: number | string }[] }): Observable<Encomenda> {
-    if (!environment.useMockApi) {
-      const backendPayload = {
-        ...dados,
-        itensEncomenda: dados.itensEncomenda.map(item => ({ idProduto: Number(item.idProduto) })),
-      };
-      return this.http.post<Encomenda>(`${this.baseUrl}/encomendas`, backendPayload, { headers: this.headers() });
-    }
+  encomenda(id: number): Observable<Encomenda> {
+    return this.http.get<Encomenda>(`${this.baseUrl}/encomendas/${id}`);
+  }
 
-    return this.produtos().pipe(
-      switchMap(produtos => {
-        const session = JSON.parse(localStorage.getItem('sandra_session') || 'null') as TokenResponse | null;
-        const items = dados.itensEncomenda.map((item, index) => {
-          const produto = produtos.find(candidate => String(candidate.id) === String(item.idProduto));
-          if (!produto) {
-            throw new Error(`Produto não encontrado: ${item.idProduto}`);
-          }
-          return { id: index + 1, nomeProduto: produto.nome, idProduto: produto.id };
-        });
-
-        const now = new Date().toISOString().slice(0, 19);
-        const payload = {
-          idCliente: session?.idUsuario ?? 1,
-          descricao: dados.descricao,
-          statusEncomenda: 'PREPARACAO',
-          dataEncomenda: now,
-          dataEntrega: null,
-          itensEncomenda: items,
-        };
-        return this.http.post<Encomenda>(`${this.baseUrl}/encomendas`, payload, { headers: this.headers() });
-      }),
+  criarEncomenda(dados: CreateOrderRequest): Observable<Encomenda> {
+    return this.http.post<Encomenda | null>(`${this.baseUrl}/encomendas`, dados).pipe(
+      map(response => this.validarEncomendaResponse(response)),
     );
   }
 
-  alterarStatus(id: number | string, status: string): Observable<Encomenda> {
-    if (environment.useMockApi) {
-      return this.http.patch<Encomenda>(`${this.baseUrl}/encomendas/${id}`, {
-        statusEncomenda: status,
-        ...(status === 'PRONTA_PARA_BUSCAR' ? { dataEntrega: new Date().toISOString().slice(0, 19) } : {}),
-      }, { headers: this.headers() });
-    }
-
+  alterarStatus(id: number, status: OrderStatus): Observable<Encomenda> {
     const params = new HttpParams().set('status', status);
-    return this.http.patch<Encomenda>(`${this.baseUrl}/encomendas/${id}/status`, {}, { headers: this.headers(), params });
+    return this.http.patch<Encomenda>(`${this.baseUrl}/encomendas/${id}/status`, null, { params });
   }
 
-  excluirEncomenda(id: number | string): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/encomendas/${id}`, { headers: this.headers() });
+  excluirEncomenda(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/encomendas/${id}`);
+  }
+
+  private validarTokenResponse(response: TokenResponse | null): TokenResponse {
+    if (
+      typeof response?.token !== 'string' ||
+      !response.token ||
+      response.tipo !== 'Bearer' ||
+      !Number.isInteger(response.idUsuario) ||
+      !response.nome ||
+      (response.role !== 'CLIENTE' && response.role !== 'VENDEDOR')
+    ) {
+      throw new Error('A API retornou uma resposta de autenticação inválida.');
+    }
+
+    return response;
+  }
+
+  private validarEncomendaResponse(response: Encomenda | null): Encomenda {
+    const statusValido = response?.statusEncomenda === 'ENVIADA'
+      || response?.statusEncomenda === 'PREPARACAO'
+      || response?.statusEncomenda === 'PRONTA_PARA_BUSCAR';
+    const itensValidos = Array.isArray(response?.itensEncomenda)
+      && response.itensEncomenda.length > 0
+      && response.itensEncomenda.every(item =>
+        Number.isInteger(item.id)
+        && typeof item.nomeProduto === 'string'
+        && Number.isInteger(item.idProduto),
+      );
+
+    if (
+      !response ||
+      !Number.isInteger(response.id) ||
+      !Number.isInteger(response.idCliente) ||
+      typeof response.descricao !== 'string' ||
+      !statusValido ||
+      typeof response.dataEncomenda !== 'string' ||
+      !(response.dataEntrega === null || typeof response.dataEntrega === 'string') ||
+      !itensValidos
+    ) {
+      throw new Error('A API não confirmou a criação da encomenda.');
+    }
+
+    return response;
   }
 }
